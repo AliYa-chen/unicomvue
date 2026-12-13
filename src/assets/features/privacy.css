@@ -1,0 +1,29 @@
+.privacy-modal-react .privacy-markdown{color:rgb(63 63 70);font-size:.875rem;line-height:1.7;overflow-wrap:anywhere}
+.dark .privacy-modal-react .privacy-markdown{color:rgb(228 228 231)}
+.privacy-modal-react .privacy-section{border-bottom:1px solid rgb(228 228 231);background:transparent;padding:1.25rem}
+.dark .privacy-modal-react .privacy-section{border-color:rgb(63 63 70);background:transparent}
+.privacy-modal-react .privacy-section:last-child{border-bottom:0}
+.privacy-modal-react .privacy-intro{background:rgb(0 0 0 / .025);color:rgb(82 82 91);font-size:.8125rem}
+.dark .privacy-modal-react .privacy-intro{background:rgb(255 255 255 / .025);color:rgb(161 161 170)}
+.privacy-modal-react .privacy-section-title{display:flex;align-items:center;gap:.625rem;margin-bottom:.75rem;color:rgb(24 24 27);font-size:.95rem;font-weight:650;line-height:1.4}
+.dark .privacy-modal-react .privacy-section-title{color:rgb(244 244 245)}
+.privacy-modal-react .privacy-section-title:before{width:3px;height:1rem;flex:0 0 auto;border-radius:9999px;background:rgb(79 70 229);content:""}
+.dark .privacy-modal-react .privacy-section-title:before{background:rgb(129 140 248)}
+.privacy-modal-react .privacy-markdown h3{margin-top:1rem;color:rgb(39 39 42);font-size:.925rem;font-weight:650}
+.dark .privacy-modal-react .privacy-markdown h3{color:rgb(244 244 245)}
+.privacy-modal-react .privacy-section-body>:first-child{margin-top:0}
+.privacy-modal-react .privacy-markdown p,.privacy-modal-react .privacy-markdown ul,.privacy-modal-react .privacy-markdown ol,.privacy-modal-react .privacy-markdown table{margin-top:.75rem}
+.privacy-modal-react .privacy-markdown ul,.privacy-modal-react .privacy-markdown ol{padding-left:1.25rem}
+.privacy-modal-react .privacy-markdown ul{list-style:disc}.privacy-modal-react .privacy-markdown ol{list-style:decimal}
+.privacy-modal-react .privacy-markdown li+li{margin-top:.3rem}.privacy-modal-react .privacy-markdown li::marker{color:rgb(99 102 241)}
+.privacy-modal-react .privacy-markdown a{color:rgb(79 70 229);font-weight:550;text-decoration:underline;text-underline-offset:3px}
+.dark .privacy-modal-react .privacy-markdown a{color:rgb(129 140 248)}
+.privacy-modal-react .privacy-markdown code{border-radius:4px;background:rgb(244 244 245);padding:.1rem .3rem;color:rgb(39 39 42);font-size:.82em}
+.dark .privacy-modal-react .privacy-markdown code{background:rgb(39 39 42);color:rgb(228 228 231)}
+.privacy-modal-react .privacy-markdown table{display:block;width:100%;overflow-x:auto;border:1px solid rgb(228 228 231);border-radius:6px;border-collapse:separate;border-spacing:0;background:transparent;font-size:.78rem}
+.dark .privacy-modal-react .privacy-markdown table{border-color:rgb(63 63 70);background:transparent}
+.privacy-modal-react .privacy-markdown th,.privacy-modal-react .privacy-markdown td{min-width:8rem;border-bottom:1px solid rgb(228 228 231);padding:.6rem .7rem;text-align:left;vertical-align:top}
+.dark .privacy-modal-react .privacy-markdown th,.dark .privacy-modal-react .privacy-markdown td{border-color:rgb(63 63 70)}
+.privacy-modal-react .privacy-markdown th{background:rgb(0 0 0 / .025);color:rgb(39 39 42);font-weight:650}
+.dark .privacy-modal-react .privacy-markdown th{background:rgb(255 255 255 / .025);color:rgb(228 228 231)}
+@media(min-width:640px){.privacy-modal-react .privacy-section{padding:1.5rem}}

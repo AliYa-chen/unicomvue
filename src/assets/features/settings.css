@@ -1,0 +1,31 @@
+.settings-page {
+  min-height: calc(
+    100dvh
+    - env(safe-area-inset-top, 0px)
+    - env(safe-area-inset-bottom, 0px)
+  );
+  padding: clamp(1rem, 3dvh, 2rem) 1rem 8.5rem;
+}
+
+.settings-header {
+  width: min(100%, 56rem);
+  margin-inline: auto;
+}
+
+.settings-main {
+  display: grid;
+  width: min(100%, 36rem);
+  margin: clamp(1rem, 2.5dvh, 1.5rem) auto 0;
+  gap: 1rem;
+}
+
+.settings-preference-row > [data-theme] {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+}
+
+.settings-preference-row > [data-theme] > label {
+  min-width: 0;
+  flex: 1;
+}

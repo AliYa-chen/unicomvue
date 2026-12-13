@@ -1,6 +1,6 @@
 # 余量面板
 
-基于 Vue 3 的中国联通套餐余量查询与网络测速面板，用于查看流量、语音、短信、签约速率、QCI、限速服务状态及当前网络速度。
+基于 React 19 的中国联通套餐余量查询与网络测速面板，用于查看流量、语音、短信、签约速率、QCI、限速服务状态及当前网络速度。
 
 - [在线体验](https://net.2t.hk/)
 - [下载预构建静态文件](https://aliya-chen.github.io/unicomvue/dist.zip)
@@ -15,6 +15,7 @@
 - 支持多账号保存、切换和移除
 - 独立设置页可调整账号保存、自动刷新、显示主题与页面强调色
 - 展示套餐名称、流量、语音及短信余量
+- 号码旁可展开共享流量分摊，按主副卡查看用量、占比和各流量包明细
 - 展示签约速率、QCI 和限速服务状态
 - 默认每 30 秒自动刷新，并可在设置中关闭
 - 支持浅色、深色及跟随系统主题
@@ -26,7 +27,7 @@
 
 ## 技术栈
 
-- Vue 3 Composition API
+- React 19 与 React Hooks
 - Vite 8
 - Tailwind CSS 4
 - pnpm
@@ -35,24 +36,45 @@
 ## 项目结构
 
 ```text
-src/
-├── components/       # 按 app、auth、dashboard、privacy 分类的界面组件
-├── composables/      # Vue 生命周期与可复用交互状态
-├── config/           # 应用常量与接口配置
-├── domain/           # 与界面无关的数据规范化和业务规则
-├── services/         # API、本地存储及登录身份服务
-├── stores/           # 跨组件业务状态
-├── utils/            # 无状态通用工具
-└── views/            # 页面级组合层
+unicomvue/
+├── public/                      # 不经构建处理的静态资源（logo.svg、unicom.png）
+├── src/
+│   ├── api/                     # 跨业务接口封装
+│   ├── components/              # 跨业务 UI 与上游 Liquid Glass
+│   │   ├── appearance/
+│   │   └── liquid-glass/        # 上游实现，保持原样
+│   ├── config/                  # 应用级配置
+│   ├── assets/                  # 项目样式与参与构建的资源
+│   │   ├── features/            # 按功能划分的样式
+│   │   ├── base.css
+│   │   └── main.css             # 全局样式入口
+│   ├── domain/                  # 跨业务共享的数据规则
+│   ├── features/                # auth、dashboard、privacy、settings、speed-test
+│   │   └── <feature>/           # components、hooks、api/services、domain、utils
+│   ├── layouts/                 # 应用框架、导航与背景
+│   ├── store/                   # 全局状态与 Provider
+│   ├── utils/                   # 无状态通用工具
+│   ├── views/                   # 页面级组合组件
+│   ├── App.jsx
+│   └── main.jsx
+├── docs/                        # 接口、隐私与依赖说明
+├── scripts/check-structure.mjs  # 目录、样式、依赖与导入边界检查
+├── tests/                       # 共享用量与浮层按钮回归测试
+├── index.html
+├── jsconfig.json                # JavaScript / JSX 路径别名
+├── package.json
+└── vite.config.js
 ```
+
+业务专属组件、Hooks、API 与领域逻辑优先放在对应的 `features/<业务>/` 下；`components/` 与顶层 `api/` 只保留确实跨业务复用的实现。应用采用标签页切换而非 URL 路由；当前使用 JavaScript / JSX，不创建空的 `router/`、全局 `hooks/` 或 `types/` 目录。项目维护的 CSS 文件统一放在 `src/assets/`，不在组件或页面目录中另设样式表；参与构建的静态资源也放在这里，原样静态文件放在根目录 `public/`。上游 Liquid Glass 组件按其许可保持原样。
 
 ## 接口、隐私与免责声明
 
-本项目提供基于 Vue 3 的浏览器前端，服务端为账号登录、安全验证和信息查询提供支持。前端通过公开 API 完成登录与查询，并在需要安全验证时按需加载腾讯云验证码组件；服务端技术与安全配置按内部规范管理。
+本项目提供基于 React 19 的浏览器前端，服务端为账号登录、安全验证和信息查询提供支持。前端通过公开 API 完成登录与查询，并在需要安全验证时按需加载腾讯云验证码组件；服务端技术与安全配置按内部规范管理。
 
 ```mermaid
 flowchart LR
-    A["Vue 3 浏览器前端"] -->|"HTTPS / JSON"| B["项目 API 网关"]
+    A["React 浏览器前端"] -->|"HTTPS / JSON"| B["项目 API 网关"]
     A -->|"按需加载"| C["腾讯云验证码"]
     B --> D["运营商上游服务"]
 ```

@@ -1,19 +1,19 @@
 :root {
-  --app-accent-50: #eef2ff;
-  --app-accent-100: #e0e7ff;
-  --app-accent-200: #c7d2fe;
-  --app-accent-300: #a5b4fc;
-  --app-accent-400: #818cf8;
-  --app-accent-500: #6366f1;
-  --app-accent-600: #4f46e5;
-  --app-accent-700: #4338ca;
-  --app-accent-800: #3730a3;
-  --app-accent-900: #312e81;
-  --app-accent-950: #1e1b4b;
+  --app-accent-50: #f0f6ff;
+  --app-accent-100: #e0edff;
+  --app-accent-200: #bad5ff;
+  --app-accent-300: #86b8ff;
+  --app-accent-400: #5294ff;
+  --app-accent-500: #3386ff;
+  --app-accent-600: #0a6cff;
+  --app-accent-700: #0058dc;
+  --app-accent-800: #0649b2;
+  --app-accent-900: #0a3c8a;
+  --app-accent-950: #08285b;
   --app-accent: var(--app-accent-600);
   --app-accent-hover: var(--app-accent-700);
-  --app-accent-action: #4f46e5;
-  --app-accent-action-hover: #4338ca;
+  --app-accent-action: #0a6cff;
+  --app-accent-action-hover: #0058dc;
   --app-accent-soft: var(--app-accent-50);
   --app-accent-soft-dark: var(--app-accent-950);
   --app-accent-contrast: #fff;
@@ -28,12 +28,9 @@
   touch-action: pan-y pinch-zoom;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  transition-duration: 300ms;
 }
 
-:root:has(.app-shell.dark) {
+:root.dark {
   background-color: var(--color-zinc-900);
   color: var(--color-zinc-100);
 }
@@ -51,29 +48,23 @@ body {
   color: inherit;
 }
 
-img, video, canvas {
+img, video {
   max-width: 100%;
 }
 
-.screen-watermark,
-.capture-watermark {
-  margin: 0;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='120' viewBox='0 0 200 120'%3E%3Ctext x='24' y='70' fill='%2371717a' fill-opacity='.09' font-family='Arial,sans-serif' font-size='16' font-weight='600' letter-spacing='1' transform='rotate(-18 100 60)'%3Enet.2t.hk%3C/text%3E%3C/svg%3E");
+.app-background-grid {
+  --grid-size: clamp(44px, 32px + 2.5vw, 80px);
+  color: rgb(0 0 0 / 8%);
+  background-image:
+    linear-gradient(to right, currentColor 1px, transparent 1px),
+    linear-gradient(to bottom, currentColor 1px, transparent 1px);
+  background-size: var(--grid-size) 100%, 100% var(--grid-size);
   background-position: center;
-  background-repeat: repeat;
+  mask-image: radial-gradient(ellipse 66% 64% at center, black 32%, transparent 100%);
 }
 
-.screen-watermark {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-}
-
-.capture-watermark {
-  position: absolute;
-  inset: 0;
-  z-index: 60;
+.dark .app-background-grid {
+  color: rgb(255 255 255 / 10%);
 }
 
 .rainbow-bar {

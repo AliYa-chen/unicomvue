@@ -1,5 +1,8 @@
-@import "@/assets/base.css";
+@import "./base.css";
 @import "tailwindcss";
+@import "./features/privacy.css";
+@import "./features/settings.css";
+@import "./features/speed-test.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -10,4 +13,27 @@
 }
 .app-accent-solid:hover:not(:disabled) {
   background-color: var(--app-accent-action-hover);
+}
+
+.glass-bottom-nav {
+  position: fixed;
+  z-index: 120;
+  right: calc(env(safe-area-inset-right, 0px) + 1rem);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
+  left: calc(env(safe-area-inset-left, 0px) + 1rem);
+  width: auto;
+  max-width: 360px;
+  margin-inline: auto;
+}
+
+.usage-page-shell {
+  display: flex;
+  min-height: calc(
+    100dvh
+    - env(safe-area-inset-top, 0px)
+    - env(safe-area-inset-bottom, 0px)
+  );
+  flex-direction: column;
+  box-sizing: border-box;
+  padding-bottom: 80px;
 }

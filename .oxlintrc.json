@@ -1,7 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "ignorePatterns": ["src/vendor/liquid-glass/liquid-glass.js"],
-  "plugins": ["eslint", "typescript", "unicorn", "oxc", "vue"],
+  "plugins": ["eslint", "typescript", "unicorn", "oxc"],
   "env": {
     "browser": true
   },
