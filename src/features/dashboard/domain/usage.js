@@ -1,4 +1,4 @@
-import { clamp } from "@/utils/number";
+import { clamp } from "../../../utils/number.js";
 
 function toNum(value) {
   const normalized = String(value ?? "").trim();
@@ -24,11 +24,6 @@ function formatFlowFromMB(value) {
   return number >= 1024
     ? `${(number / 1024).toFixed(2)}GB`
     : `${number.toFixed(2)}MB`;
-}
-
-function formatMinutes(value) {
-  const number = toNum(value);
-  return number === null ? "—" : `${Math.round(number)}分钟`;
 }
 
 export function extractPackageName(data) {
@@ -76,9 +71,9 @@ function mergeBlock(data, index) {
   const unshared = pickByIndex(data?.unshared, index);
   const details = mergeDetails(resource?.details, unshared?.details);
 
-  return details.length
-    ? { ...unshared, ...resource, details }
-    : null;
+  const block = { ...unshared, ...resource, details };
+  const hasUsage = index > 0 && (toNum(block.userResource) !== null || toNum(block.remainResource) !== null);
+  return details.length || hasUsage ? block : null;
 }
 
 function flowTypeLabel(flowType) {
@@ -113,60 +108,36 @@ function flowTypeRank(flowType) {
   return 9;
 }
 
-function getAggregate(resource) {
-  const used = toNum(resource?.userResource) ?? 0;
-  const remain = Math.max(0, toNum(resource?.remainResource) ?? 0);
-  return { used, remain, total: used + remain };
-}
-
-function buildVoiceCard(resource) {
-  const { used, remain, total } = getAggregate(resource);
-  const percent = total > 0 ? clamp((used / total) * 100, 0, 100) : null;
-
+function buildCountCard(resource, kind) {
+  const voice = kind === "voice";
+  const unit = voice ? "分钟" : "条";
+  const format = (value) => value === null ? "—" : `${Math.round(value)}${unit}`;
+  const used = toNum(resource.userResource);
+  const remaining = toNum(resource.remainResource);
+  const remain = remaining === null ? null : Math.max(0, remaining);
+  const total = used === null || remain === null ? null : used + remain;
   return {
-    id: "voice",
-    kind: "voice",
-    title: "语音",
+    id: kind,
+    kind,
+    title: voice ? "语音" : "短信",
+    amounts: { used, total, remain },
     subtitle: "（已用）",
-    mainValue: formatMinutes(used),
-    smallTotal: `总：${formatMinutes(total)}`,
+    mainValue: format(used),
+    smallTotal: `总：${format(total)}`,
     unlimited: false,
-    percent,
-    canUseText: `剩：${formatMinutes(remain)}`,
-  };
-}
-
-function buildSmsCard(resource) {
-  const { used, remain, total } = getAggregate(resource);
-  const percent = total > 0 ? clamp((used / total) * 100, 0, 100) : null;
-
-  return {
-    id: "sms",
-    kind: "sms",
-    title: "短信",
-    subtitle: "（已用）",
-    mainValue: `${Math.round(used)}条`,
-    smallTotal: `总：${Math.round(total)}`,
-    unlimited: false,
-    percent,
-    canUseText: `剩：${Math.round(remain)}`,
+    percent: total > 0 ? clamp((used / total) * 100, 0, 100) : null,
+    canUseText: `剩：${format(remain)}`,
   };
 }
 
 function buildFlowCard(detail) {
   const unlimited = String(detail?.limited) === "1";
   const flowType = String(detail?.flowType ?? "").trim();
-  const used = toNum(detail?.use) ?? 0;
+  const used = toNum(detail?.use);
   const total = toNum(detail?.total);
   const remain = toNum(detail?.remain);
-  const fallbackTotal = used + (remain || 0);
-  const percent = unlimited
-    ? 100
-    : total > 0
-      ? clamp((used / total) * 100, 0, 100)
-      : fallbackTotal > 0
-        ? clamp((used / fallbackTotal) * 100, 0, 100)
-        : null;
+  const capacity = total > 0 ? total : used !== null && remain !== null ? used + remain : null;
+  const percent = used !== null && capacity > 0 ? clamp((used / capacity) * 100, 0, 100) : null;
   const typeMeta = flowTypeMeta(flowType, unlimited);
   const sharing = unlimited ? shareMeta(detail?.typemark) : null;
   const badges = [
@@ -185,6 +156,7 @@ function buildFlowCard(detail) {
     id: `flow:${detailKey(detail)}`,
     kind: "flow",
     title: detail?.feePolicyName?.trim() || flowTypeLabel(flowType),
+    amounts: { used, total: unlimited ? null : total, remain: unlimited ? null : remain },
     mainValue: formatFlowFromMB(used),
     smallTotal: unlimited
       ? "总量：∞"
@@ -192,7 +164,7 @@ function buildFlowCard(detail) {
         ? `总：${formatFlowFromMB(total)}`
         : "总量：—",
     unlimited,
-    percent,
+    percent: unlimited ? 100 : percent,
     canUseText: unlimited
       ? ""
       : `剩：${remain === null ? "—" : formatFlowFromMB(remain)}`,
@@ -215,8 +187,8 @@ export function buildCardsFromOcs(data) {
   const voiceResource = mergeBlock(data, 1);
   const smsResource = mergeBlock(data, 2);
 
-  if (voiceResource) cards.push(buildVoiceCard(voiceResource));
-  if (smsResource) cards.push(buildSmsCard(smsResource));
+  if (voiceResource) cards.push(buildCountCard(voiceResource, "voice"));
+  if (smsResource) cards.push(buildCountCard(smsResource, "sms"));
 
   if (flowResource) {
     for (const detail of flowResource.details) {

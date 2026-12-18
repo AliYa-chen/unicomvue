@@ -29,3 +29,11 @@
   min-width: 0;
   flex: 1;
 }
+
+.settings-preference-row label > span + span {
+  color: var(--color-zinc-600);
+}
+
+.dark .settings-preference-row label > span + span {
+  color: var(--color-zinc-400);
+}

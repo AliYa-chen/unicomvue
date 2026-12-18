@@ -272,6 +272,7 @@ export function GlassActionButton({
     // so that it is behind the band and not ahead of it. The updates are flushed there and then:
     // the new page has to be there when the change returns.
     const change = () => {
+      if (!current()) return
       let turned: unknown
       flushSync(() => {
         land()

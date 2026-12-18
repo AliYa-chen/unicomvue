@@ -3,17 +3,18 @@ export const MAX_SCREENSHOT_DIMENSION = 4_096;
 
 const MAX_SCREENSHOT_PIXEL_RATIO = 2;
 
-// A moving GlassAccordion owns the panel height. At rest it releases the
-// inline height (open) or unmounts the panel after its exit (closed).
+// Wait for GlassTabs to restore the selected highlight and GlassAccordion to
+// release the panel height (open) or unmount the exiting content (closed).
 export async function waitForUsageLayout(target) {
   const deadline = performance.now() + 3000;
   do {
     await new Promise((resolve) => requestAnimationFrame(resolve));
     if (!target.isConnected) return;
-    const panels = target.querySelectorAll("[data-glass-accordion-panel]");
-    if (![...panels].some((panel) => panel.style.height || panel.hasAttribute("data-closed"))) return;
+    const moving = target.querySelectorAll("[data-glass-accordion-panel], [data-glass-moving]");
+    if (![...moving].some((item) => item.hasAttribute("data-glass-moving")
+      || item.style.height || item.hasAttribute("data-closed"))) return;
   } while (performance.now() < deadline);
-  throw new Error("明细仍在展开或收起，请稍后再截图");
+  throw new Error("明细仍在切换，请稍后再截图");
 }
 
 function getPositiveDimension(...values) {

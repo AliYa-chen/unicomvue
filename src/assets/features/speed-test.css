@@ -314,6 +314,45 @@
   border-left: 1px solid color-mix(in srgb, var(--color-zinc-300) 60%, transparent);
 }
 
+.speed-chart__plot[role="slider"] {
+  cursor: crosshair;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.speed-chart__plot:focus-visible {
+  outline: 2px solid var(--app-accent-500);
+  outline-offset: -2px;
+  border-radius: 0 1.3rem 1.3rem 0;
+}
+
+.speed-chart__cursor {
+  position: absolute;
+  inset-block: 0;
+  width: 1px;
+  pointer-events: none;
+  background: linear-gradient(transparent, var(--app-accent-500) 30% 70%, transparent);
+}
+
+.speed-chart__cursor::after {
+  position: absolute;
+  top: var(--sample-y);
+  left: 50%;
+  width: 0.625rem;
+  height: 0.625rem;
+  transform: translate(-50%, -50%);
+  border: 2px solid white;
+  border-radius: 50%;
+  background: var(--app-accent-600);
+  box-shadow: 0 0 0 4px rgb(51 134 255 / 20%);
+  content: "";
+}
+
+@media (max-width: 379px), (orientation: landscape) and (max-width: 568px) and (max-height: 500px) {
+  .speed-chart-bytes { display: none; }
+}
+
 .speed-chart__grid {
   position: absolute;
   inset: 0;
@@ -599,6 +638,9 @@
 
   .speed-gauge { grid-area: gauge; width: min(100%, clamp(8.5rem, 40dvh, 12rem)); }
   .speed-chart-wrap { display: contents; }
+  .speed-chart-hint { display: none; }
+  .speed-chart-wrap[data-reading] .speed-chart-heading { grid-column: 2 / -1; }
+  .speed-chart-wrap[data-reading] + .speed-status { visibility: hidden; }
   .speed-chart-heading { grid-area: heading; margin-bottom: 0.25rem; }
   .speed-chart { grid-area: chart; height: clamp(4rem, 20dvh, 6rem); }
   .speed-status { display: block; grid-area: status; min-width: 0; margin: 0 0 0.25rem; }

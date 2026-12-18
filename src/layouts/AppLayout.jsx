@@ -36,7 +36,7 @@ export default function AppLayout() {
       cancelAnimationFrame(frame);
       clearTimeout(timer);
     };
-  }, [isDark, modalOpen]);
+  }, [isDark, modalOpen, settings.motionDisabled]);
 
   const openPrivacy = useCallback((returnFocusTarget = null) => {
     const target = returnFocusTarget?.isConnected
@@ -62,7 +62,7 @@ export default function AppLayout() {
       className={`app-shell relative isolate min-h-dvh bg-zinc-50 dark:bg-zinc-900 ${isDark ? "dark" : ""}`}
       data-glass-skip={modalOpen ? "" : undefined}
     >
-      <SpotlightBackground active={isDark} />
+      <SpotlightBackground active={isDark && !settings.motionDisabled} paused={modalOpen || settings.motionDisabled} />
       <div
         className="relative z-[2]"
         inert={modalOpen}

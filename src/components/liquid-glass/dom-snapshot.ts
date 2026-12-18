@@ -871,22 +871,14 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
     try {
       // A mask that is one gradient weighs the element against what is under it.
       const mask = maskOf(style, box)
-      if (mask) paintMasked(ctx, box, mask, () => paintBox(element, style, rect, box, opacity, drawChildren))
-      else paintBox(element, style, rect, box, opacity, drawChildren)
+      if (mask) paintMasked(ctx, box, mask, () => paintBox(element, style, rect, box, opacity, drawChildren, display === 'inline'))
+      else paintBox(element, style, rect, box, opacity, drawChildren, display === 'inline')
     } finally {
       if (shape) ctx.restore()
     }
   }
-  const paintBox = (element: Element, style: CSSStyleDeclaration, rect: DOMRect, box: Box, opacity: number, drawChildren: () => void) => {
-    // The corners are read when something is first drawn to them: most boxes on the way down to
-    // the region have no fill, no border and nothing to cut, and their corners were read for nothing.
-    let corners: Radius | undefined
-    const rounded = () => (corners ??= radiusOf(style, rect.width, rect.height))
-    // Frosted veil (backdrop-filter: blur): blur what is already painted beneath it first,
-    // otherwise text behind a translucent veil shows up sharp in the glass.
-    const backdropBlur = /blur\(([\d.]+)px\)/.exec(style.backdropFilter)
-    if (backdropBlur) blurBackdrop(ctx, box, rounded(), Number(backdropBlur[1]))
-    ctx.globalAlpha = opacity
+  /** A box's fill, its background images and its border. */
+  const paintFrame = (style: CSSStyleDeclaration, box: Box, rounded: () => Radius) => {
     // `background-clip: text` paints the background inside the letters only: no box.
     const hasBox = style.backgroundClip !== 'text'
     const fill = hasBox ? style.backgroundColor : ''
@@ -954,6 +946,45 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
         ctx.restore()
       })
     }
+  }
+  const paintBox = (element: Element, style: CSSStyleDeclaration, rect: DOMRect, box: Box, opacity: number, drawChildren: () => void, inline: boolean) => {
+    // The corners are read when something is first drawn to them: most boxes on the way down to
+    // the region have no fill, no border and nothing to cut, and their corners were read for nothing.
+    let corners: Radius | undefined
+    const rounded = () => (corners ??= radiusOf(style, rect.width, rect.height))
+    // Frosted veil (backdrop-filter: blur): blur what is already painted beneath it first,
+    // otherwise text behind a translucent veil shows up sharp in the glass.
+    const backdropBlur = /blur\(([\d.]+)px\)/.exec(style.backdropFilter)
+    if (backdropBlur) blurBackdrop(ctx, box, rounded(), Number(backdropBlur[1]))
+    ctx.globalAlpha = opacity
+    // An inline box that runs on over several lines is one long box cut where the lines break: each
+    // line shows its own stretch of the fill and the border, and only the two ends are closed (with
+    // `box-decoration-break: clone` each line is a whole box). `rect` is the box around all of them,
+    // and holds what stands before the box on its first line and after it on its last.
+    const lines = inline ? element.getClientRects() : undefined
+    if (lines && lines.length > 1) {
+      const whole = (style.boxDecorationBreak || style.getPropertyValue('-webkit-box-decoration-break')) === 'clone'
+      const rtl = style.direction === 'rtl'
+      let length = 0
+      for (const line of lines) length += line.width
+      let done = 0
+      for (const line of lines) {
+        const part: Box = { x: line.left - originX, y: line.top - originY, w: line.width, h: line.height }
+        ctx.save()
+        ctx.beginPath()
+        ctx.rect(part.x, part.y, part.w, part.h)
+        ctx.clip()
+        if (!whole) {
+          // The long box, laid so that this line's stretch of it is on the line.
+          part.x -= rtl ? length - done - line.width : done
+          part.w = length
+        }
+        done += line.width
+        let own: Radius | undefined
+        paintFrame(style, part, () => (own ??= radiusOf(style, part.w, part.h)))
+        ctx.restore()
+      }
+    } else paintFrame(style, box, rounded)
     if (element instanceof SVGSVGElement) {
       drawSvg(ctx, element, style.color, box, onStale, cacheKey)
       return

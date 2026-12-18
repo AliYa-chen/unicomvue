@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { UNICOM_REFRESH_INTERVAL_MS } from "@/config/unicom";
 import { accountDisplayName } from "@/domain/accounts";
-import { buildSharedUsage } from "@/features/dashboard/domain/sharedUsage";
+import { buildSharedOverview } from "@/features/dashboard/domain/sharedUsage";
 import {
   buildCardsFromOcs,
   assertSuccessfulUsage,
@@ -164,11 +164,12 @@ export function useUsageDashboard({ accountStore, autoRefresh, notify, onRequire
       }
       assertSuccessfulUsage(usage);
       const nextPackageName = extractPackageName(usage);
-      const sharedUsage = buildSharedUsage(usage);
+      const usageCards = buildCardsFromOcs(usage);
+      const sharedUsage = buildSharedOverview(usage, usageCards);
       setState((current) => ({
         ...current,
         packageName: nextPackageName,
-        usageCards: buildCardsFromOcs(usage),
+        usageCards,
         sharedUsage,
         loadedAccountId: activeAccountId,
         hasLoaded: true,

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import CursorGrid from "@/layouts/CursorGrid.jsx";
 
 const RAYS_COLOR = [212 / 255, 226 / 255, 241 / 255];
 const RAYS_SPEED = 0.45;
@@ -201,7 +202,7 @@ void main() {
   throw new Error(message);
 }
 
-export default function SpotlightBackground({ active = false }) {
+export default function SpotlightBackground({ active = false, paused = false }) {
   const hostRef = useRef(null);
   const canvasRef = useRef(null);
   const activeRef = useRef(active);
@@ -221,10 +222,8 @@ export default function SpotlightBackground({ active = false }) {
     let uniforms = null;
     let isWebGl2 = false;
     let rendererUnavailable = false;
-    let motionQuery = null;
     let resizeObserver = null;
     let windowResizeFallbackActive = false;
-    let reduceMotion = false;
     let frameInterval = 0;
     let lastFrameTime = 0;
     let maxTextureSize = 1;
@@ -367,7 +366,7 @@ export default function SpotlightBackground({ active = false }) {
     }
 
     function animate(time) {
-      if (!activeRef.current || reduceMotion || document.hidden || !program || isDisposed) {
+      if (!activeRef.current || document.hidden || !program || isDisposed) {
         animationFrame = 0;
         return;
       }
@@ -380,7 +379,7 @@ export default function SpotlightBackground({ active = false }) {
     }
 
     function startAnimation() {
-      if (animationFrame || !activeRef.current || reduceMotion || document.hidden || !program) return;
+      if (animationFrame || !activeRef.current || document.hidden || !program) return;
       animationFrame = requestAnimationFrame(animate);
     }
 
@@ -396,7 +395,6 @@ export default function SpotlightBackground({ active = false }) {
 
     function syncPlayback() {
       if (isDisposed) return;
-      reduceMotion = Boolean(motionQuery?.matches);
 
       if (!activeRef.current) {
         stopAnimation();
@@ -407,12 +405,6 @@ export default function SpotlightBackground({ active = false }) {
       if (!initRenderer()) return;
       resizeCanvas();
 
-      if (reduceMotion) {
-        stopAnimation();
-        renderFrame(0);
-        return;
-      }
-
       renderFrame(performance.now());
       startAnimation();
     }
@@ -420,7 +412,7 @@ export default function SpotlightBackground({ active = false }) {
     function handleResize() {
       if (isDisposed || !activeRef.current || !initRenderer()) return;
       resizeCanvas();
-      renderFrame(reduceMotion ? 0 : performance.now());
+      renderFrame(performance.now());
     }
 
     function handleVisibilityChange() {
@@ -459,12 +451,9 @@ export default function SpotlightBackground({ active = false }) {
 
     syncPlaybackRef.current = syncPlayback;
 
-    motionQuery = getMediaQuery("(prefers-reduced-motion: reduce)");
     frameInterval = getMediaQuery("(pointer: coarse)")?.matches
       ? MOBILE_FRAME_INTERVAL_MS
       : 0;
-    if (motionQuery?.addEventListener) motionQuery.addEventListener("change", syncPlayback);
-    else motionQuery?.addListener?.(syncPlayback);
     if (typeof ResizeObserver !== "undefined") {
       resizeObserver = new ResizeObserver(handleResize);
       resizeObserver.observe(host);
@@ -479,8 +468,6 @@ export default function SpotlightBackground({ active = false }) {
 
     return () => {
       isDisposed = true;
-      if (motionQuery?.removeEventListener) motionQuery.removeEventListener("change", syncPlayback);
-      else motionQuery?.removeListener?.(syncPlayback);
       resizeObserver?.disconnect();
       if (windowResizeFallbackActive) window.removeEventListener("resize", handleResize);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
@@ -497,7 +484,9 @@ export default function SpotlightBackground({ active = false }) {
 
   return (
     <>
-      <div className="app-background-grid pointer-events-none fixed inset-0 z-0" aria-hidden="true" />
+      <div className="app-background-grid pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
+        <CursorGrid paused={paused} />
+      </div>
       <div
         ref={hostRef}
         className={`pointer-events-none fixed inset-0 z-[1] overflow-hidden transition-opacity duration-500 ${active ? "opacity-[.62]" : "opacity-0"}`}

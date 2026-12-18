@@ -1,0 +1,70 @@
+/* UI SDK registers --available-height on the popup only. With over="edge"
+   the panel also occupies the trigger's height. Pass that space to the scroller. */
+.usage-details {
+  --safe-edge: env(safe-area-inset-bottom, 0px);
+  --details-room: calc(var(--available-height, 100dvh) + var(--anchor-height, 0px) - 4px - var(--safe-edge));
+  width: min(22rem, 100vw - 2rem);
+  padding: 2px;
+}
+
+.usage-details[data-side="top"] {
+  --safe-edge: env(safe-area-inset-top, 0px);
+}
+
+.usage-details__body {
+  display: grid;
+  gap: 0.75rem;
+  max-height: var(--details-room);
+  padding: calc(1rem - 2px);
+  border-radius: 24px;
+  background-color: rgb(255 255 255 / 96%);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.dark .usage-details__body {
+  background-color: rgb(24 24 27 / 96%);
+}
+
+@media (max-height: 480px) {
+  .usage-details {
+    width: min(26rem, 100vw - 2rem);
+  }
+
+  .usage-details__body {
+    gap: 0.375rem;
+  }
+
+  .usage-details__body dl {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-block: 0.375rem;
+  }
+
+  .usage-details__body dl > div {
+    flex-direction: column;
+    gap: 0;
+  }
+}
+
+/* A preference change in another tab can interrupt an already running spring.
+   Keep the content at its final size while the outstanding frames finish. */
+:root[data-reduced-motion] .shared-usage-tile[data-open] {
+  margin-block: 10px !important;
+  border-radius: 18px !important;
+}
+
+:root[data-reduced-motion] .shared-usage-tile[data-closed] {
+  margin-block: 0 !important;
+}
+
+:root[data-reduced-motion] .shared-usage-tile > [data-glass-accordion-panel] {
+  height: auto !important;
+  margin-block-end: 0 !important;
+}
+
+:root[data-reduced-motion] .shared-usage-tile > [data-glass-accordion-panel][data-closed] {
+  display: none;
+}

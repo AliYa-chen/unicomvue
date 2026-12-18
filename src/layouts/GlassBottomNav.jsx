@@ -23,7 +23,8 @@ export default function GlassBottomNav({ activeTab, onChange }) {
         options={options}
         aria-label="主导航"
         size="lg"
-        className="w-full justify-between"
+        className="main-tabs w-full [&_[role=radio]]:min-w-0 [&_[role=radio]]:flex-1 [&_[role=radio]]:px-0"
+        highlightClassName="bg-white shadow-sm ring-1 ring-black/5 dark:bg-[#3a4351] dark:ring-white/10"
         onValueChange={onChange}
       />
     </nav>

@@ -46,7 +46,7 @@ export default function StatusSummary({
             <span className="inline-flex min-w-0 items-center gap-1.5 font-medium">
               {number}
               <span className="ml-0.5 shrink-0 border-l border-zinc-300 pl-2 text-blue-700 dark:border-white/20 dark:text-blue-300">
-                {sharedUsage.members.length} 张卡共享
+                {sharedUsage.cardCount} 张卡共享
               </span>
             </span>
           </GlassAccordionTrigger>
@@ -97,7 +97,7 @@ export default function StatusSummary({
       onValueChange={followUsageCards}
     >
       {/* Separate grid rows keep the trigger in its own space during closing overshoot. */}
-      <GlassAccordionItem value="shared-usage" className="grid grid-cols-1 !px-0">
+      <GlassAccordionItem value="shared-usage" className="shared-usage-tile grid grid-cols-1 !px-0">
         {row}
         <GlassAccordionContent className="flow-root !pb-0 !text-zinc-900 dark:!text-zinc-100">
           <SharedUsageDetails usage={sharedUsage} onPackageChange={followUsageCards} />

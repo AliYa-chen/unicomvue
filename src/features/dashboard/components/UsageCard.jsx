@@ -1,6 +1,6 @@
-import { ListFilter, MessageSquareText, PhoneCall } from "lucide-react";
 import { GlassCard } from "@/components/liquid-glass/glass-card";
 import { PAGE_GLASS_CARD_PROPS } from "@/config/appearance";
+import UsageDetails from "@/features/dashboard/components/UsageDetails.jsx";
 
 const BADGE_CLASS_BY_TONE = Object.freeze({
   neutral: "border-zinc-200 bg-zinc-100 text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
@@ -17,7 +17,6 @@ export default function UsageCard({ card }) {
   const progressText = card.unlimited
     ? "无限量"
     : progressValue === null ? "—" : `${progressValue.toFixed(2)}%`;
-  const Icon = card.kind === "voice" ? PhoneCall : card.kind === "sms" ? MessageSquareText : ListFilter;
 
   return (
     <article className="h-full min-w-0">
@@ -47,20 +46,11 @@ export default function UsageCard({ card }) {
               </div>
             )}
           </div>
-          <div className="relative shrink-0">
-            <div className="rounded-2xl bg-zinc-100 p-3 dark:bg-zinc-800">
-              <Icon size={28} strokeWidth={1.5} className="text-zinc-600 dark:text-zinc-400" aria-hidden="true" />
-            </div>
-            {card.unlimited && (
-              <div className="absolute -top-2 -right-2 inline-flex h-7 min-w-7 items-center justify-center rounded-full bg-zinc-900 px-2 text-xs font-semibold text-white dark:bg-zinc-100 dark:text-zinc-900" aria-label="无限量">
-                ∞
-              </div>
-            )}
-          </div>
+          <UsageDetails card={card} />
         </div>
         <div className="mt-auto pt-5">
           <div className="mb-2 flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
-            <span>总量</span><span>{progressText}</span>
+            <span>{card.unlimited ? "流量上限" : "已用占比"}</span><span>{progressText}</span>
           </div>
           <div
             className="h-2 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800"

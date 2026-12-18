@@ -1,5 +1,6 @@
 @import "./base.css";
 @import "tailwindcss";
+@import "./features/dashboard.css";
 @import "./features/privacy.css";
 @import "./features/settings.css";
 @import "./features/speed-test.css";
@@ -17,6 +18,7 @@
 
 .glass-bottom-nav {
   position: fixed;
+  display: grid;
   z-index: 120;
   right: calc(env(safe-area-inset-right, 0px) + 1rem);
   bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
@@ -24,6 +26,42 @@
   width: auto;
   max-width: 360px;
   margin-inline: auto;
+}
+
+/* GlassLens samples the track's own background and the selected label's color. */
+.main-tabs {
+  --tab-label: #505968;
+  --tab-active: var(--app-accent-700);
+  background-color: #e8ecf2;
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 85%),
+    0 0 0 1px rgb(15 23 42 / 8%),
+    0 4px 10px rgb(15 23 42 / 8%),
+    0 12px 32px rgb(15 23 42 / 12%);
+}
+
+.dark .main-tabs {
+  --tab-label: #c6cbd4;
+  --tab-active: var(--app-accent-200);
+  background-color: #282a30;
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 10%),
+    0 0 0 1px rgb(255 255 255 / 12%),
+    0 8px 28px rgb(0 0 0 / 35%);
+}
+
+.main-tabs [role="radio"] {
+  color: var(--tab-label);
+}
+
+.main-tabs:not([data-glass-traveling]) [role="radio"][aria-checked="true"] {
+  color: var(--tab-active);
+}
+
+@media (hover: hover) {
+  .main-tabs [role="radio"]:hover {
+    color: var(--tab-active);
+  }
 }
 
 .usage-page-shell {
@@ -37,3 +75,18 @@
   box-sizing: border-box;
   padding-bottom: 80px;
 }
+
+/* The root also covers portalled menus, dialogs, popovers and notifications. */
+:root[data-reduced-motion],
+:root[data-reduced-motion] *,
+:root[data-reduced-motion] *::before,
+:root[data-reduced-motion] *::after,
+:root[data-reduced-motion] *::backdrop {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+:root[data-reduced-motion] button:active { scale: 1 !important; }
+:root[data-reduced-motion] .speed-action:active { transform: none; }
+:root[data-reduced-motion] .speed-running-bar.is-running { transform: translateX(70%); }

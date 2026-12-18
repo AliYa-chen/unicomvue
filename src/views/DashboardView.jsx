@@ -1,9 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Camera, LoaderCircle, LogIn, RefreshCw, Settings2, UserRound } from "lucide-react";
+import { Camera, LoaderCircle, LogIn, RefreshCw, UserRound, UsersRound } from "lucide-react";
 import LoginDialog from "@/features/auth/components/LoginDialog.jsx";
 import ThemeSelector from "@/components/appearance/ThemeSelector.jsx";
 import { isolateOverlayButtons } from "@/components/appearance/overlayGlass";
 import { GlassButton } from "@/components/liquid-glass/glass-button";
+import {
+  GlassButtonGroup,
+  GlassButtonGroupItem,
+  GlassButtonGroupSeparator,
+} from "@/components/liquid-glass/glass-button-group";
 import { GlassCard } from "@/components/liquid-glass/glass-card";
 import { createToaster, GlassToaster } from "@/components/liquid-glass/glass-toast";
 import {
@@ -183,32 +188,30 @@ export default function DashboardView({
         <nav className="flex min-w-0 shrink-0 items-center justify-end gap-2" aria-label="余量页面操作">
           <div className="hidden sm:block"><ThemeSelector compact themeMode={themeMode} onThemeChange={setTheme} /></div>
           {hasAccounts && (
-            <GlassButton
-              size="md"
-              className="!h-10 !w-10 rounded-full !px-0 sm:hidden"
-              icon={<RefreshCw size={17} className={dashboard.isLoading ? "animate-spin" : ""} aria-hidden="true" />}
-              iconPosition="start"
-              disabled={dashboard.isLoading}
-              aria-label="刷新套餐余量"
-              onClick={() => void dashboard.refresh()}
-            />
-          )}
-          {hasAccounts && (
-            <GlassButton
-              size="md"
-              material="tinted"
-              className="!h-10 !w-10 rounded-full bg-[#0a6cff] !px-0 text-white sm:hidden"
-              icon={isSharing ? <LoaderCircle size={17} className="animate-spin" aria-hidden="true" /> : <Camera size={17} aria-hidden="true" />}
-              iconPosition="start"
-              disabled={isSharing || !ecsToken}
-              aria-label="截图分享"
-              onClick={() => void shareScreenshot()}
-            />
+            <GlassButtonGroup aria-label="套餐操作" className="bg-[var(--app-accent-700)] text-white">
+              <GlassButtonGroupItem
+                disabled={dashboard.isLoading}
+                aria-label="刷新套餐余量"
+                onClick={() => void dashboard.refresh()}
+              >
+                <RefreshCw className={dashboard.isLoading ? "animate-spin" : ""} aria-hidden="true" />
+                <span className="hidden sm:inline">刷新</span>
+              </GlassButtonGroupItem>
+              <GlassButtonGroupSeparator />
+              <GlassButtonGroupItem
+                disabled={isSharing || !ecsToken}
+                aria-label="截图分享"
+                onClick={() => void shareScreenshot()}
+              >
+                {isSharing ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <Camera aria-hidden="true" />}
+                <span className="hidden sm:inline">截图分享</span>
+              </GlassButtonGroupItem>
+            </GlassButtonGroup>
           )}
           <div className="relative shrink-0">
             <GlassMenu open={accountMenuOpen} onOpenChange={setAccountMenuOpen}>
               <GlassMenuTrigger ref={accountMenuButtonRef} aria-label="账号管理" className="!h-10 !w-10 !px-0 rounded-xl">
-                <Settings2 aria-hidden="true" />
+                <UsersRound aria-hidden="true" />
               </GlassMenuTrigger>
               <GlassMenuContent
                 align="end"
@@ -223,7 +226,9 @@ export default function DashboardView({
       </header>
 
       <main className="mx-auto w-full min-w-0 max-w-4xl px-3 py-4 min-[360px]:px-4 min-[360px]:py-6 sm:py-8">
-        <div ref={captureTargetRef} className="relative w-full min-w-0 space-y-6">
+        {/* Glass may cache its backdrop across layout changes. Never refract old
+            account labels or usage figures into another card or a shared image. */}
+        <div ref={captureTargetRef} data-glass-skip="" className="relative w-full min-w-0 space-y-6">
           {hasAccounts ? (
             <>
               <PackageSummaryCard
@@ -238,12 +243,7 @@ export default function DashboardView({
                 signedRate={dashboard.signedRate}
                 qciLevel={dashboard.qciLevel}
                 hasLimitService={dashboard.hasLimitService}
-                isLoading={dashboard.isLoading}
-                isSharing={isSharing}
-                canShare={Boolean(ecsToken)}
                 onCopyToken={copyClickToken}
-                onRefresh={() => void dashboard.refresh()}
-                onShare={() => void shareScreenshot()}
               />
               <UsageGrid cards={dashboard.usageCards} loaded={dashboard.hasLoaded} />
             </>
@@ -288,9 +288,9 @@ export default function DashboardView({
         toaster={toastQueue}
         title={<span ref={isolateOverlayButtons}>通知</span>}
         aria-label="通知"
-        side="bottom"
+        side="top"
         align="center"
-        offset={120}
+        tint={0.9}
         labels={{ less: "收起", clear: "清除" }}
       />
     </div>

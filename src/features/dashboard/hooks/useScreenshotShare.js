@@ -43,6 +43,10 @@ export function useScreenshotShare({ captureTarget, downloadLink, isDark, notify
     const blob = await renderElementToBlob(target, {
       backgroundColor: isDark ? "#18181b" : "#fafafa",
       cacheBust: true,
+      // Keep border-radius explicit. WebKit can otherwise serialize it as a
+      // "corner" shorthand that its SVG image renderer drops.
+      includeStyleProperties: Array.from(getComputedStyle(document.documentElement))
+        .filter((name) => !name.startsWith("corner-")),
       pixelRatio: getScreenshotPixelRatio(target),
     });
     // Switching accounts remounts the keyed summary. Don't export the previous account.

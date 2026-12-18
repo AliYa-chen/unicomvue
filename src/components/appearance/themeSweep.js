@@ -1,5 +1,6 @@
 import { flushSync } from "react-dom";
 import { sweepFrom, sweepPage } from "@/components/liquid-glass/glass-sweep";
+import { glassMotionQuery } from "@/components/appearance/motion";
 import { resolveTheme } from "@/config/appearance";
 
 // Band timing and palettes from the Liquid Glass docs site's src/site/theme.ts.
@@ -41,7 +42,7 @@ const PALETTES = {
 export function selectThemeWithSweep(control, mode, onThemeChange) {
   const theme = resolveTheme(mode);
   const commit = () => onThemeChange(mode);
-  if (!control || theme === document.documentElement.dataset.theme) {
+  if (!control || glassMotionQuery.matches || theme === document.documentElement.dataset.theme) {
     commit();
     return;
   }
