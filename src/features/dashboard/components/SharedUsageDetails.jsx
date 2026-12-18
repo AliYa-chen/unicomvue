@@ -159,7 +159,6 @@ export default function SharedUsageDetails({ usage, onPackageChange }) {
           <GlassAccordion
             key={kind}
             variant="tiles"
-            tempo="quick"
             multiple
             blur={0}
             tint={0.16}

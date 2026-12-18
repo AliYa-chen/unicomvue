@@ -46,7 +46,7 @@ export default function UsageDetails({ card }) {
     : card.percent === null ? "暂无用量占比" : `剩余 ${(100 - card.percent).toFixed(2)}%`;
 
   return (
-    <GlassPopover tempo="quick">
+    <GlassPopover>
       <GlassPopoverTrigger
         aria-label={`查看${title}详情${card.kind === "flow" ? `：${card.title}` : ""}`}
         title={`查看${title}详情`}

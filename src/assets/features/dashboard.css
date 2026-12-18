@@ -2,9 +2,12 @@
    the panel also occupies the trigger's height. Pass that space to the scroller. */
 .usage-details {
   --safe-edge: env(safe-area-inset-bottom, 0px);
-  --details-room: calc(var(--available-height, 100dvh) + var(--anchor-height, 0px) - 4px - var(--safe-edge));
+  /* Keep the measured content inside the rounded glass. Otherwise the popover
+     scales it down to fit the corners, then snaps it to full size at rest. */
+  --details-inset: 12px;
+  --details-room: calc(var(--available-height, 100dvh) + var(--anchor-height, 0px) - 2 * var(--details-inset) - var(--safe-edge));
   width: min(22rem, 100vw - 2rem);
-  padding: 2px;
+  padding: var(--details-inset);
 }
 
 .usage-details[data-side="top"] {
@@ -15,15 +18,9 @@
   display: grid;
   gap: 0.75rem;
   max-height: var(--details-room);
-  padding: calc(1rem - 2px);
-  border-radius: 24px;
-  background-color: rgb(255 255 255 / 96%);
+  padding: calc(1rem - var(--details-inset));
   overflow-y: auto;
   overscroll-behavior: contain;
-}
-
-.dark .usage-details__body {
-  background-color: rgb(24 24 27 / 96%);
 }
 
 @media (max-height: 480px) {
